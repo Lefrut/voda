@@ -82,6 +82,10 @@ fun BaseVodovozAction.activate(
             navController.navigateToServiceDetails(98887)
         }
 
+        DataAllAction.BrandedWater -> {
+            navController.navigateToServiceDetails(115765)
+        }
+
         DataAllAction.Unknown -> {
 
         }

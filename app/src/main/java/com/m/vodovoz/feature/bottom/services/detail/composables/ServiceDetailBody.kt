@@ -10,6 +10,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,16 +43,24 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import androidx.core.os.bundleOf
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import com.m.vodovoz.core.network.VodovozWebConfig
+import com.m.vodovoz.design_system.composables.blur.AsyncImageBlur
+import com.m.vodovoz.design_system.composables.blur.BlurBox
+import com.m.vodovoz.design_system.composables.blur.VodovozBlur
 import com.m.vodovoz.design_system.composables.button.VodovozButtonsColumn
 import com.m.vodovoz.design_system.composables.card.GridProductCard
+import com.m.vodovoz.design_system.composables.decoration.SkeletonBox
 import com.m.vodovoz.design_system.composables.floating.BottomFloatingContainer
+import com.m.vodovoz.design_system.composables.image.VodovozAsyncImage
 import com.m.vodovoz.design_system.composables.placeholders.LoadingPlaceholder
 import com.m.vodovoz.design_system.composables.scaffold.VodovozScaffold
 import com.m.vodovoz.design_system.model.ColorfulButtonUi
 import com.m.vodovoz.design_system.model.ProductUi
 import com.m.vodovoz.feature.bottom.services.detail.model.ServiceProductsUi
 import com.m.vodovoz.util.extensions.prepareServiceHtml
+import com.valentinilk.shimmer.ShimmerBounds
+import com.valentinilk.shimmer.rememberShimmer
 import kotlinx.coroutines.launch
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -92,25 +102,32 @@ fun ServiceDetailBody(
                 .verticalScroll(rememberScrollState())
                 .padding(paddingValues)
         ) {
-            AsyncImage(
-                model = image,
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(horizontal = 16.dp)
-                    .fillMaxWidth()
-                    .height(180.dp)
-                    .clip(MaterialTheme.shapes.medium),
-                contentScale = ContentScale.Crop,
-            )
 
-            ServiceDetailsWebView(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                html = html,
-                onLoadingChange = onLoadingChange,
-                onBackClick = onBackClick
-            )
+            SkeletonBox(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                shimmerState = rememberShimmer(ShimmerBounds.View)
+            ) {
+                AsyncImage(
+                    model = image,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .clip(MaterialTheme.shapes.medium),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+
+            key(html) {
+                ServiceDetailsWebView(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    html = html,
+                    onLoadingChange = onLoadingChange,
+                    onBackClick = onBackClick
+                )
+            }
 
             productsSection?.let {
                 Text(

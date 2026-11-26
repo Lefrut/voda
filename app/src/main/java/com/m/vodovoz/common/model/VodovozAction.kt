@@ -65,6 +65,7 @@ enum class DataAllAction : VodovozAction, ButtonAction {
     FreeCoolerRental,
     CoolerRepair,
     SanitaryMaintenance,
+    BrandedWater,
     Unknown;
 
     override val actionName: String
@@ -115,6 +116,7 @@ fun dataAllActionOf(id: String): DataAllAction {
         "remont_kulerov" -> DataAllAction.CoolerRepair
         "arenda_kulera" -> DataAllAction.CoolerRental
         "besplatnaya_arenda_kulera" -> DataAllAction.FreeCoolerRental
+        "brendirovannaya_voda" -> DataAllAction.BrandedWater
         else -> DataAllAction.Unknown
     }
 }
