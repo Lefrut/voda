@@ -6,7 +6,6 @@ import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -18,6 +17,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import androidx.paging.LoadState
 import com.m.vodovoz.R
 import com.m.vodovoz.common.cookie.CookieManager
 import com.m.vodovoz.common.tab.TabManager
@@ -33,6 +33,7 @@ import com.m.vodovoz.design_system.composables.placeholders.ForAdultsPlaceholder
 import com.m.vodovoz.design_system.effects.LifecycleEffect
 import com.m.vodovoz.design_system.model.filters.FiltersUi
 import com.m.vodovoz.feature.home.model.CategoryUi
+import com.m.vodovoz.feature.product_catalog.composables.rememberProductCatalogGridState
 import com.m.vodovoz.ui.mvi.collectAsState
 import com.m.vodovoz.util.extensions.shareText
 import dagger.hilt.android.AndroidEntryPoint
@@ -93,7 +94,12 @@ class ProductCatalogFragment : Fragment() {
                 VodovozTheme {
                     val viewState by viewModel.collectAsState()
 
-                    val lazyGridState = rememberLazyGridState()
+                    val lazyGridState = rememberProductCatalogGridState(
+                        prefetchProductRows = viewState.uiState is ProductCatalogViewModel.ProductCatalogUiState.Body &&
+                            viewState.isGridView &&
+                            viewState.loadStates.refresh is LoadState.NotLoading &&
+                            viewState.items.isNotEmpty(),
+                    )
                     val context = LocalContext.current
 
                     when (val uiState = viewState.uiState) {

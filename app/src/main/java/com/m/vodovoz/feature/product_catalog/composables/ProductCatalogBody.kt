@@ -100,7 +100,8 @@ fun ProductCatalogBody(
         columns = GridCells.Fixed(2),
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+
     ) {
         if (banners.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }, key = ProductGridKeys.BANNERS) {
