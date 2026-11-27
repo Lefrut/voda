@@ -11,11 +11,15 @@ import com.m.vodovoz.data.vodovoz_service.model.TOVAR_18_DTO
 import com.m.vodovoz.data.vodovoz_service.model.TOVAR_DATA_DTO
 import com.m.vodovoz.domain.general.model.product.CategoryModel
 import com.m.vodovoz.domain.general.model.product.PriceModel
+import com.m.vodovoz.domain.general.model.product.ProductCatalogResult
 import com.m.vodovoz.domain.general.model.product.ProductModel
 import com.m.vodovoz.domain.general.model.product.ProductsSectionModel
 import com.m.vodovoz.domain.general.model.product.ShareModel
 import com.m.vodovoz.domain.general.model.user.ForAdultsModel
 import com.m.vodovoz.domain.general.model.widgets.LabelModel
+
+internal fun ProductsSectionDTO.toProductCatalogResult(): ProductCatalogResult =
+    ProductCatalogResult.Products(toDomain())
 
 fun ProductsSectionDTO.toDomain(): ProductsSectionModel {
 

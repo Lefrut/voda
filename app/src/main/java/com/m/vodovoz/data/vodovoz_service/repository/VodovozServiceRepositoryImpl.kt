@@ -16,9 +16,10 @@ import com.m.vodovoz.data.vodovoz_service.executeRequest
 import com.m.vodovoz.data.vodovoz_service.mappers.mapToDomain
 import com.m.vodovoz.data.vodovoz_service.mappers.mapToFloatingPromoButtons
 import com.m.vodovoz.data.vodovoz_service.mappers.toPagingSourceData
+import com.m.vodovoz.data.vodovoz_service.mappers.toProductCatalogResult
 import com.m.vodovoz.data.vodovoz_service.mappers.toDomain
 import com.m.vodovoz.data.vodovoz_service.mappers.toSearchPage
-import com.m.vodovoz.data.vodovoz_service.mappers.toSearchResult
+import com.m.vodovoz.data.vodovoz_service.mappers.toSearchCatalogResult
 import com.m.vodovoz.data.vodovoz_service.mappers.toProductRecommendationsMeta
 import com.m.vodovoz.data.vodovoz_service.model.BrandSectionDTO
 import com.m.vodovoz.data.vodovoz_service.model.ProductCommentsDTO
@@ -77,11 +78,11 @@ import com.m.vodovoz.domain.general.model.product.ParentCategoryModel
 import com.m.vodovoz.domain.general.model.product.PopularCategoryModel
 import com.m.vodovoz.domain.general.model.product.ProductCommentsInfoModel
 import com.m.vodovoz.domain.general.model.product.ProductDetailsScreenModel
+import com.m.vodovoz.domain.general.model.product.ProductCatalogResult
 import com.m.vodovoz.domain.general.model.product.ProductModel
 import com.m.vodovoz.domain.general.model.product.ProductRecommendationsMetaModel
 import com.m.vodovoz.domain.general.model.product.ProductsSectionModel
 import com.m.vodovoz.domain.general.model.product.SearchRecommendationsModel
-import com.m.vodovoz.domain.general.model.product.SearchResult
 import com.m.vodovoz.domain.general.model.product.SectionModel
 import com.m.vodovoz.domain.general.model.product.SortModel
 import com.m.vodovoz.domain.general.model.product.SuperTopModel
@@ -876,29 +877,12 @@ class VodovozServiceRepositoryImpl @Inject constructor(
         )
     }
 
-    override fun getPastPurchasesDetails(
+    override fun getPastPurchasesPagingResult(
         sort: SortModel,
         categoryId: Int,
-    ): Flow<Result<ProductsSectionModel>> {
-        return executeCanEmptyRequest(
-            request = {
-                vodovozService.getPastPurchasesDetails(
-                    sort = sort.value,
-                    order = sort.order,
-                    categoryId = categoryId.takeIf { id -> id > 0 }
-                )
-            },
-            toDomain = { toDomain() },
-        )
-    }
-
-    override fun getPastPurchasesPaged(
-        sort: SortModel,
-        categoryId: Int,
-    ): Flow<PagingData<ProductModel>> {
-        return VodovozPagerFactory.getFlow(
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult> {
+        return VodovozPagerFactory.getResult(
             executor = canBeEmptyExecutor,
-
             request = { page, _ ->
                 vodovozService.getPastPurchasesDetails(
                     page = page,
@@ -908,6 +892,7 @@ class VodovozServiceRepositoryImpl @Inject constructor(
                 )
             },
             mapper = { dto -> dto.toPagingSourceData() },
+            metaMapper = { dto -> dto.toProductCatalogResult() },
         )
     }
 
@@ -944,35 +929,13 @@ class VodovozServiceRepositoryImpl @Inject constructor(
         )
     }
 
-    override fun getBrandProducts(
+    override fun getBrandProductsPagingResult(
         brandId: Long,
         sort: SortModel,
         categoryId: Int,
-    ): Flow<Result<ProductsSectionModel>> {
-        return executeDefaultRequest(
-            request = {
-                vodovozService.getBrandProducts(
-                    brandId = brandId,
-                    page = 1,
-                    sort = sort.value,
-                    order = sort.order,
-                    categoryId = categoryId.takeIf { categoryId >= 0 }
-                )
-            },
-            toDomain = {
-                toDomain()
-            }
-        )
-    }
-
-    override fun getBrandProductsPaged(
-        brandId: Long,
-        sort: SortModel,
-        categoryId: Int,
-    ): Flow<PagingData<ProductModel>> {
-        return VodovozPagerFactory.getFlow(
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult> {
+        return VodovozPagerFactory.getResult(
             executor = canBeEmptyExecutor,
-
             request = { page, _ ->
                 vodovozService.getBrandProducts(
                     brandId = brandId,
@@ -982,7 +945,9 @@ class VodovozServiceRepositoryImpl @Inject constructor(
                     categoryId = categoryId.takeIf { categoryId >= 0 }
                 )
             },
-            mapper = { dto -> dto.toPagingSourceData() }
+            mapper = { dto -> dto.toPagingSourceData() },
+            metaMapper = { dto -> dto.toProductCatalogResult() },
+            firstPageExecutor = defaultExecutor,
         )
     }
 
@@ -1025,37 +990,14 @@ class VodovozServiceRepositoryImpl @Inject constructor(
         )
     }
 
-    override fun getBannerProducts(
+    override fun getBannerProductsPagingResult(
         bannerId: Long,
         blockId: Long,
         sort: SortModel,
         categoryId: Int,
-    ): Flow<Result<ProductsSectionModel>> {
-        return executeCanEmptyRequest(
-            request = {
-                vodovozService.getBannerProducts(
-                    bannerId = bannerId,
-                    blockId = blockId,
-                    sort = sort.value,
-                    order = sort.order,
-                    categoryId = categoryId.takeIf { categoryId >= 0 }
-                )
-            },
-            toDomain = {
-                toDomain()
-            },
-        )
-    }
-
-    override fun getBannerProductsPaged(
-        bannerId: Long,
-        blockId: Long,
-        sort: SortModel,
-        categoryId: Int,
-    ): Flow<PagingData<ProductModel>> {
-        return VodovozPagerFactory.getFlow(
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult> {
+        return VodovozPagerFactory.getResult(
             executor = canBeEmptyExecutor,
-
             request = { page, _ ->
                 vodovozService.getBannerProducts(
                     bannerId = bannerId,
@@ -1067,6 +1009,7 @@ class VodovozServiceRepositoryImpl @Inject constructor(
                 )
             },
             mapper = { dto -> dto.toPagingSourceData() },
+            metaMapper = { dto -> dto.toProductCatalogResult() },
         )
     }
 
@@ -1370,42 +1313,18 @@ class VodovozServiceRepositoryImpl @Inject constructor(
         )
     }
 
-    override fun getCategoryProducts(
-        categoryId: Long,
-        filters: FiltersModel,
-    ): Flow<Result<ProductsSectionModel>> {
-        val filtersQuery = filters.filters.joinToString(",") { it.name }
-        val filtersAndValuesQuery = filters.filters.filter { it.currentBounds == null }.format()
-        val boundsMap = filters.filters.toSliderQueries()
-
-        return executeCanEmptyRequest(
-            request = {
-                vodovozService.getCategoryProducts(
-                    categoryId = categoryId,
-                    filters = filtersQuery.takeIf { s -> s.isNotBlank() },
-                    filtersAndValues = filtersAndValuesQuery.takeIf { s -> s.isNotBlank() },
-                    priceTo = filters.priceRange.last.toFloat(),
-                    priceFrom = filters.priceRange.first.toFloat(),
-                    queries = boundsMap
-                )
-            },
-            toDomain = { toDomain() },
-        )
-    }
-
-    override fun getCategoryProductsPaged(
+    override fun getCategoryProductsPagingResult(
         categoryId: Long,
         sort: SortModel,
         filters: FiltersModel,
-    ): Flow<PagingData<ProductModel>> {
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult> {
 
         val filtersQuery = filters.filters.joinToString(",") { it.name }
         val filtersAndValuesQuery = filters.filters.format()
         val boundsMap = filters.filters.toSliderQueries()
 
-        return VodovozPagerFactory.getFlow(
+        return VodovozPagerFactory.getResult(
             executor = defaultExecutor,
-
             request = { page, _ ->
                 vodovozService.getCategoryProducts(
                     page = page,
@@ -1419,7 +1338,9 @@ class VodovozServiceRepositoryImpl @Inject constructor(
                     queries = boundsMap
                 )
             },
-            mapper = { dto -> dto.toPagingSourceData() }
+            mapper = { dto -> dto.toPagingSourceData() },
+            metaMapper = { dto -> dto.toProductCatalogResult() },
+            firstPageExecutor = canBeEmptyExecutor,
         )
     }
 
@@ -1428,7 +1349,7 @@ class VodovozServiceRepositoryImpl @Inject constructor(
         query: String,
         categoryId: Int,
         sort: SortModel,
-    ): VodovozPagingResult<ProductModel, SearchResult> {
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult> {
         return VodovozPagerFactory.getResult(
             executor = canBeEmptyExecutor,
             request = { page, _ ->
@@ -1441,7 +1362,7 @@ class VodovozServiceRepositoryImpl @Inject constructor(
                 )
             },
             mapper = { dto -> dto.toSearchPage() },
-            metaMapper = { dto -> dto.toSearchResult() },
+            metaMapper = { dto -> dto.toSearchCatalogResult() },
         )
     }
 
@@ -1982,21 +1903,12 @@ class VodovozServiceRepositoryImpl @Inject constructor(
         }
     )
 
-    override fun getAllNewProducts(categoryId: Int): Flow<Result<ProductsSectionModel>> =
-        executeDefaultRequest(
-            request = {
-                vodovozService.getAllNewProducts(categoryId = categoryId)
-            },
-            toDomain = { toDomain() }
-        )
-
-    override fun getAllNewProductsPaged(
+    override fun getAllNewProductsPagingResult(
         categoryId: Int,
         sort: SortModel,
-    ): Flow<PagingData<ProductModel>> {
-        return VodovozPagerFactory.getFlow(
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult> {
+        return VodovozPagerFactory.getResult(
             executor = defaultExecutor,
-
             request = { page, _ ->
                 vodovozService.getAllNewProducts(
                     page = page,
@@ -2005,7 +1917,8 @@ class VodovozServiceRepositoryImpl @Inject constructor(
                     order = sort.order
                 )
             },
-            mapper = { dto -> dto.toPagingSourceData() }
+            mapper = { dto -> dto.toPagingSourceData() },
+            metaMapper = { dto -> dto.toProductCatalogResult() },
         )
     }
 
@@ -2020,27 +1933,12 @@ class VodovozServiceRepositoryImpl @Inject constructor(
         }
     )
 
-    override suspend fun getAllHurryUpBuyProducts(
-        categoryId: Int,
-    ): Flow<Result<ProductsSectionModel>> =
-        executeDefaultRequest(
-            request = {
-                vodovozService.getAllHurryUpBuyProducts(
-                    categoryId = categoryId.takeIf { it > -1 }
-                )
-            },
-            toDomain = {
-                toDomain()
-            }
-        )
-
-    override fun getAllHurryUpBuyProductsPaged(
+    override fun getAllHurryUpBuyProductsPagingResult(
         categoryId: Int,
         sort: SortModel,
-    ): Flow<PagingData<ProductModel>> {
-        return VodovozPagerFactory.getFlow(
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult> {
+        return VodovozPagerFactory.getResult(
             executor = defaultExecutor,
-
             request = { page, _ ->
                 vodovozService.getAllHurryUpBuyProducts(
                     page = page,
@@ -2049,7 +1947,8 @@ class VodovozServiceRepositoryImpl @Inject constructor(
                     order = sort.order
                 )
             },
-            mapper = { dto -> dto.toPagingSourceData() }
+            mapper = { dto -> dto.toPagingSourceData() },
+            metaMapper = { dto -> dto.toProductCatalogResult() },
         )
     }
 
@@ -2069,29 +1968,13 @@ class VodovozServiceRepositoryImpl @Inject constructor(
         )
 
 
-    override fun getAllSuperTop(
-        buttonId: Int,
-        categoryId: Int,
-    ): Flow<Result<ProductsSectionModel>> = executeCanEmptyRequest(
-        request = {
-            vodovozService.getAllSuperTop(
-                id = buttonId.toLong(),
-                categoryId = categoryId.takeIf { it > -1 }
-            )
-        },
-        toDomain = {
-            toDomain()
-        },
-    )
-
-    override fun getAllSuperTopPaged(
+    override fun getAllSuperTopPagingResult(
         buttonId: Int,
         categoryId: Int,
         sort: SortModel,
-    ): Flow<PagingData<ProductModel>> {
-        return VodovozPagerFactory.getFlow(
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult> {
+        return VodovozPagerFactory.getResult(
             executor = canBeEmptyExecutor,
-
             request = { page, _ ->
                 vodovozService.getAllSuperTop(
                     id = buttonId.toLong(),
@@ -2101,7 +1984,8 @@ class VodovozServiceRepositoryImpl @Inject constructor(
                     order = sort.order
                 )
             },
-            mapper = { dto -> dto.toPagingSourceData() }
+            mapper = { dto -> dto.toPagingSourceData() },
+            metaMapper = { dto -> dto.toProductCatalogResult() },
         )
     }
 
@@ -2114,29 +1998,12 @@ class VodovozServiceRepositoryImpl @Inject constructor(
         )
     }
 
-    override fun getAllViewedProducts(
-        categoryId: Int,
-    ): Flow<Result<ProductsSectionModel>> {
-        return executeCanEmptyRequest(
-            request = {
-                vodovozService.getAllViewedProducts(
-
-                    categoryId = categoryId.takeIf { it > -1 }
-                )
-            },
-            toDomain = {
-                toDomain()
-            },
-        )
-    }
-
-    override fun getAllViewedProductsPaged(
+    override fun getAllViewedProductsPagingResult(
         categoryId: Int,
         sort: SortModel,
-    ): Flow<PagingData<ProductModel>> {
-        return VodovozPagerFactory.getFlow(
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult> {
+        return VodovozPagerFactory.getResult(
             executor = canBeEmptyExecutor,
-
             request = { page, _ ->
                 vodovozService.getAllViewedProducts(
                     page = page,
@@ -2147,6 +2014,7 @@ class VodovozServiceRepositoryImpl @Inject constructor(
                     )
             },
             mapper = { dto -> dto.toPagingSourceData() },
+            metaMapper = { dto -> dto.toProductCatalogResult() },
         )
     }
 }

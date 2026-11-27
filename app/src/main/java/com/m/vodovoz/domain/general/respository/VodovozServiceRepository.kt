@@ -39,11 +39,11 @@ import com.m.vodovoz.domain.general.model.product.ParentCategoryModel
 import com.m.vodovoz.domain.general.model.product.PopularCategoryModel
 import com.m.vodovoz.domain.general.model.product.ProductCommentsInfoModel
 import com.m.vodovoz.domain.general.model.product.ProductDetailsScreenModel
+import com.m.vodovoz.domain.general.model.product.ProductCatalogResult
 import com.m.vodovoz.domain.general.model.product.ProductModel
 import com.m.vodovoz.domain.general.model.product.ProductRecommendationsMetaModel
 import com.m.vodovoz.domain.general.model.product.ProductsSectionModel
 import com.m.vodovoz.domain.general.model.product.SearchRecommendationsModel
-import com.m.vodovoz.domain.general.model.product.SearchResult
 import com.m.vodovoz.domain.general.model.product.SectionModel
 import com.m.vodovoz.domain.general.model.product.SortModel
 import com.m.vodovoz.domain.general.model.product.SuperTopModel
@@ -260,15 +260,10 @@ interface VodovozServiceRepository {
     fun getMapAreas(): FlowResult<MapZonesModel>
 
 
-    fun getPastPurchasesDetails(
+    fun getPastPurchasesPagingResult(
         sort: SortModel,
         categoryId: Int = -1,
-    ): FlowResult<ProductsSectionModel>
-
-    fun getPastPurchasesPaged(
-        sort: SortModel,
-        categoryId: Int = -1,
-    ): Flow<PagingData<ProductModel>>
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult>
 
 
     fun getBrands(
@@ -280,17 +275,11 @@ interface VodovozServiceRepository {
         searchQuery: String = "",
     ): Flow<PagingData<BrandModel>>
 
-    fun getBrandProducts(
+    fun getBrandProductsPagingResult(
         brandId: Long,
         sort: SortModel,
         categoryId: Int = -1,
-    ): FlowResult<ProductsSectionModel>
-
-    fun getBrandProductsPaged(
-        brandId: Long,
-        sort: SortModel,
-        categoryId: Int = -1,
-    ): Flow<PagingData<ProductModel>>
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult>
 
     fun getBannerPromotions(
         bannerId: Long,
@@ -305,19 +294,12 @@ interface VodovozServiceRepository {
     ): Flow<PagingData<PromotionModel>>
 
 
-    fun getBannerProducts(
+    fun getBannerProductsPagingResult(
         bannerId: Long,
         blockId: Long,
         sort: SortModel,
         categoryId: Int = -1,
-    ): FlowResult<ProductsSectionModel>
-
-    fun getBannerProductsPaged(
-        bannerId: Long,
-        blockId: Long,
-        sort: SortModel,
-        categoryId: Int = -1,
-    ): Flow<PagingData<ProductModel>>
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult>
 
 
     fun getLoginDetails(): FlowResult<AuthDetailsModel>
@@ -372,22 +354,17 @@ interface VodovozServiceRepository {
         categoryId: Long,
     ): FlowResult<List<ParentCategoryModel>>
 
-    fun getCategoryProducts(
-        categoryId: Long,
-        filters: FiltersModel,
-    ): FlowResult<ProductsSectionModel>
-
-    fun getCategoryProductsPaged(
+    fun getCategoryProductsPagingResult(
         categoryId: Long,
         sort: SortModel,
         filters: FiltersModel,
-    ): Flow<PagingData<ProductModel>>
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult>
 
     fun getSearchProductsPagingResult(
         query: String,
         categoryId: Int = -1,
         sort: SortModel = SortModel.Empty,
-    ): VodovozPagingResult<ProductModel, SearchResult>
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult>
 
     fun getBarCodeProducts(barCode: String): FlowResult<List<ProductModel>>
 
@@ -540,50 +517,33 @@ interface VodovozServiceRepository {
 
     fun getNewProducts(): FlowResult<SectionModel<ProductModel>>
 
-    fun getAllNewProducts(
-        categoryId: Int = -1,
-    ): FlowResult<ProductsSectionModel>
-
-    fun getAllNewProductsPaged(
+    fun getAllNewProductsPagingResult(
         categoryId: Int = -1,
         sort: SortModel = SortModel.Empty,
-    ): Flow<PagingData<ProductModel>>
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult>
 
     fun getHurryUpBuyProducts(): FlowResult<SectionModel<ProductModel>>
 
-    suspend fun getAllHurryUpBuyProducts(
-        categoryId: Int = -1,
-    ): FlowResult<ProductsSectionModel>
-
-    fun getAllHurryUpBuyProductsPaged(
+    fun getAllHurryUpBuyProductsPagingResult(
         categoryId: Int = -1,
         sort: SortModel = SortModel.Empty,
-    ): Flow<PagingData<ProductModel>>
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult>
 
     fun getSuperTopCategories(): FlowResult<SuperTopModel>
 
     fun getSuperTopProducts(categoryId: Long): FlowResult<List<ProductModel>>
 
-    fun getAllSuperTop(
-        buttonId: Int,
-        categoryId: Int = -1,
-    ): FlowResult<ProductsSectionModel>
-
-    fun getAllSuperTopPaged(
+    fun getAllSuperTopPagingResult(
         buttonId: Int,
         categoryId: Int = -1,
         sort: SortModel = SortModel.Empty,
-    ): Flow<PagingData<ProductModel>>
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult>
 
     fun getViewedProducts(): FlowResult<SectionModel<ProductModel>>
 
-    fun getAllViewedProducts(
-        categoryId: Int,
-    ): FlowResult<ProductsSectionModel>
-
-    fun getAllViewedProductsPaged(
+    fun getAllViewedProductsPagingResult(
         categoryId: Int = -1,
         sort: SortModel = SortModel.Empty,
-    ): Flow<PagingData<ProductModel>>
+    ): VodovozPagingResult<ProductModel, ProductCatalogResult>
 
 }

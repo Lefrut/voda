@@ -31,14 +31,13 @@ import com.m.vodovoz.design_system.model.toCategory
 import com.m.vodovoz.design_system.model.toUi
 import com.m.vodovoz.domain.general.model.exceptions.EmptyResultException
 import com.m.vodovoz.domain.general.model.exceptions.VodovozPlaceholderModel
+import com.m.vodovoz.domain.general.model.paging.VodovozPagingResult
 import com.m.vodovoz.domain.general.model.product.FiltersModel
 import com.m.vodovoz.domain.general.model.product.PriceModel
+import com.m.vodovoz.domain.general.model.product.ProductCatalogResult
 import com.m.vodovoz.domain.general.model.product.ProductModel
-import com.m.vodovoz.domain.general.model.product.ProductsSectionModel
 import com.m.vodovoz.domain.general.model.product.ProductsSectionUi
-import com.m.vodovoz.domain.general.model.product.SearchResult
 import com.m.vodovoz.domain.general.model.product.SectionModel
-import com.m.vodovoz.domain.general.model.product.SortModel
 import com.m.vodovoz.domain.general.model.product.toUi
 import com.m.vodovoz.domain.general.respository.UserPreferencesRepository
 import com.m.vodovoz.domain.general.respository.VodovozServiceRepository
@@ -82,7 +81,7 @@ class ProductCatalogViewModel @Inject constructor(
 ) {
 
     val dataSource = savedState.get<DataSource>("dataSource") ?: DataSource.Missing
-    private var searchPagingJob: Job? = null
+    private var productsPagingJob: Job? = null
 
     init {
         setupScreen().invokeOnCompletion {
@@ -111,170 +110,85 @@ class ProductCatalogViewModel @Inject constructor(
     }
 
 
-    private fun fetchProductListData() = viewModelScope.launch {
-        if (stateSnapshot.productsSection == ProductsSectionUi.Empty) {
-            updateState { s ->
-                s.copy(uiState = ProductCatalogUiState.Loading)
-            }
-        }
-
+    private fun fetchProductListData() {
         val categoryId = stateSnapshot.currentCategory.id
-        val sortModel = stateSnapshot.currentSort.toDomain()
+        val sort = stateSnapshot.currentSort.toDomain()
 
         when (dataSource) {
-            is DataSource.Brand -> {
-                fetchProductsData(
-                    fetchProductsSection = {
-                        vodovozServiceRepository.getBrandProducts(
-                            dataSource.brandId,
-                            sortModel,
-                            categoryId
-                        ).singleResult()
-                    },
-                    fetchPagedProductsFlow = {
-                        vodovozServiceRepository.getBrandProductsPaged(
-                            dataSource.brandId,
-                            sortModel,
-                            categoryId
-                        )
-                    }
+            is DataSource.Brand -> fetchProducts(categoryId) {
+                vodovozServiceRepository.getBrandProductsPagingResult(
+                    brandId = dataSource.brandId,
+                    categoryId = categoryId,
+                    sort = sort,
                 )
             }
 
-            is DataSource.ButtonProducts -> {
-                fetchProductsData(
-                    fetchProductsSection = {
-                        vodovozServiceRepository.getAllSuperTop(
-                            buttonId = dataSource.buttonId,
-                            categoryId = categoryId
-                        ).singleResult()
-                    },
-                    fetchPagedProductsFlow = {
-                        vodovozServiceRepository.getAllSuperTopPaged(
-                            buttonId = dataSource.buttonId,
-                            categoryId = categoryId,
-                            sort = sortModel
-                        )
-                    }
+            is DataSource.ButtonProducts -> fetchProducts(categoryId) {
+                vodovozServiceRepository.getAllSuperTopPagingResult(
+                    buttonId = dataSource.buttonId,
+                    categoryId = categoryId,
+                    sort = sort,
                 )
             }
 
-            DataSource.HurryBuyUpProducts -> {
-                fetchProductsData(
-                    fetchProductsSection = {
-                        vodovozServiceRepository.getAllHurryUpBuyProducts(
-                            categoryId = categoryId
-                        ).singleResult()
-                    },
-                    fetchPagedProductsFlow = {
-                        vodovozServiceRepository.getAllHurryUpBuyProductsPaged(
-                            categoryId = categoryId,
-                            sort = sortModel
-                        )
-                    }
+            DataSource.HurryBuyUpProducts -> fetchProducts(categoryId) {
+                vodovozServiceRepository.getAllHurryUpBuyProductsPagingResult(
+                    categoryId = categoryId,
+                    sort = sort,
                 )
             }
 
-            DataSource.NewProducts -> {
-                fetchProductsData(
-                    fetchProductsSection = {
-                        vodovozServiceRepository.getAllNewProducts(
-                            categoryId = categoryId
-                        ).singleResult()
-                    },
-                    fetchPagedProductsFlow = {
-                        vodovozServiceRepository.getAllNewProductsPaged(
-                            categoryId = categoryId,
-                            sort = sortModel
-                        )
-                    }
+            DataSource.NewProducts -> fetchProducts(categoryId) {
+                vodovozServiceRepository.getAllNewProductsPagingResult(
+                    categoryId = categoryId,
+                    sort = sort,
                 )
             }
 
-            DataSource.ViewedProducts -> {
-                fetchProductsData(
-                    fetchProductsSection = {
-                        vodovozServiceRepository.getAllViewedProducts(
-                            categoryId
-                        ).singleResult()
-                    },
-                    fetchPagedProductsFlow = {
-                        vodovozServiceRepository.getAllViewedProductsPaged(
-                            categoryId, sortModel
-                        )
-                    }
+            DataSource.ViewedProducts -> fetchProducts(categoryId) {
+                vodovozServiceRepository.getAllViewedProductsPagingResult(
+                    categoryId = categoryId,
+                    sort = sort,
                 )
             }
 
-            is DataSource.Products -> {
-                fetchProductsData(
-                    fetchProductsSection = {
-                        vodovozServiceRepository.getBannerProducts(
-                            dataSource.bannerId,
-                            dataSource.blockId,
-                            sortModel,
-                            categoryId
-                        ).singleResult()
-                    },
-                    fetchPagedProductsFlow = {
-                        vodovozServiceRepository.getBannerProductsPaged(
-                            dataSource.bannerId,
-                            dataSource.blockId,
-                            sortModel,
-                            categoryId
-                        )
-                    }
+            is DataSource.Products -> fetchProducts(categoryId) {
+                vodovozServiceRepository.getBannerProductsPagingResult(
+                    bannerId = dataSource.bannerId,
+                    blockId = dataSource.blockId,
+                    categoryId = categoryId,
+                    sort = sort,
                 )
             }
 
-            is DataSource.Search -> {
-                fetchSearchProducts(dataSource.query, categoryId, sortModel)
+            is DataSource.Search -> fetchProducts(categoryId) {
+                vodovozServiceRepository.getSearchProductsPagingResult(
+                    query = dataSource.query,
+                    categoryId = categoryId,
+                    sort = sort,
+                )
             }
 
             is DataSource.Category -> {
-                val currentFilters = extractSelectedFilters()
+                val filters = extractSelectedFilters()
+                fetchProducts(categoryId) {
+                    vodovozServiceRepository.getCategoryProductsPagingResult(
+                        categoryId = categoryId.toLong(),
+                        sort = sort,
+                        filters = filters,
+                    )
+                }
+            }
 
-                fetchProductsData(
-                    fetchProductsSection = {
-                        vodovozServiceRepository.getCategoryProducts(
-                            categoryId.toLong(),
-                            currentFilters
-                        ).singleResult()
-                    },
-                    fetchPagedProductsFlow = {
-                        vodovozServiceRepository.getCategoryProductsPaged(
-                            categoryId.toLong(),
-                            sortModel,
-                            currentFilters
-                        )
-                    }
+            DataSource.PastPurchases -> fetchProducts(categoryId) {
+                vodovozServiceRepository.getPastPurchasesPagingResult(
+                    categoryId = categoryId,
+                    sort = sort,
                 )
             }
 
-            DataSource.PastPurchases -> {
-                fetchProductsData(
-                    fetchProductsSection = {
-                        vodovozServiceRepository.getPastPurchasesDetails(
-                            sort = sortModel,
-                            categoryId = categoryId
-                        ).singleResult()
-                    },
-                    fetchPagedProductsFlow = {
-                        vodovozServiceRepository.getPastPurchasesPaged(
-                            sort = sortModel,
-                            categoryId = categoryId
-                        )
-                    }
-                )
-
-            }
-
-            DataSource.Missing -> {
-                navigateBack()
-            }
-
+            DataSource.Missing -> navigateBack()
         }
-
     }
 
     private fun extractSelectedFilters(): FiltersModel {
@@ -305,11 +219,7 @@ class ProductCatalogViewModel @Inject constructor(
             s.copy(showRefreshIndicator = true)
         }
 
-        fetchProductListData().join()
-
-        if (dataSource !is DataSource.Search) {
-            updateState { s -> s.copy(showRefreshIndicator = false) }
-        }
+        fetchProductListData()
     }
 
     fun showSortBottomSheet() = viewModelScope.launch {
@@ -329,43 +239,49 @@ class ProductCatalogViewModel @Inject constructor(
     }
 
 
-    private fun fetchSearchProducts(query: String, categoryId: Int, sort: SortModel) {
-        val previousJob = searchPagingJob
-        searchPagingJob = viewModelScope.launch {
+    private fun fetchProducts(
+        categoryId: Int,
+        request: () -> VodovozPagingResult<ProductModel, ProductCatalogResult>,
+    ) {
+        val previousJob = productsPagingJob
+        productsPagingJob = viewModelScope.launch {
             previousJob?.cancelAndJoin()
+            if (stateSnapshot.productsSection == ProductsSectionUi.Empty) {
+                updateState { s -> s.copy(uiState = ProductCatalogUiState.Loading) }
+            }
+
             val canViewAdultProducts = userPreferencesRepository.canViewAdultProducts.firstOrNull() ?: false
-            val result = vodovozServiceRepository.getSearchProductsPagingResult(query, categoryId, sort)
-            val collection = launch { presentProducts(result.flow) }
+            val categoriesJob = if (dataSource is DataSource.Category) {
+                launch { fetchCategoriesTree(categoryId.toLong()) }
+            } else {
+                null
+            }
+
+            val result = request()
+            val pagingJob = launch { presentProducts(result.flow) }
             val meta = result.meta.first { it.firstPageData != null || it.firstPageError != null }
 
-            when (val firstPage = meta.firstPageData) {
-                is SearchResult.Products -> applyProductsSection(firstPage.section.toUi(), canViewAdultProducts)
-                is SearchResult.Redirect -> {
-                    collection.cancelAndJoin()
+            val firstPage = meta.firstPageData
+            if (firstPage !is ProductCatalogResult.Products) {
+                pagingJob.cancelAndJoin()
+                categoriesJob?.cancelAndJoin()
+            }
+
+            when (firstPage) {
+                is ProductCatalogResult.Products -> {
+                    categoriesJob?.join()
+                    applyProductsSection(firstPage.section.toUi(), canViewAdultProducts)
+                }
+
+                is ProductCatalogResult.Redirect -> {
                     updateState { s -> s.copy(searchAction = firstPage.action) }
                 }
 
-                null -> {
-                    collection.cancelAndJoin()
-                    applyProductsError(requireNotNull(meta.firstPageError))
-                }
+                null -> applyProductsError(requireNotNull(meta.firstPageError))
             }
+
             updateState { s -> s.copy(showRefreshIndicator = false) }
         }
-    }
-
-    private suspend fun fetchProductsData(
-        fetchProductsSection: suspend () -> Result<ProductsSectionModel>,
-        fetchPagedProductsFlow: () -> Flow<PagingData<ProductModel>>,
-    ) {
-        val canViewAdultProducts = userPreferencesRepository.canViewAdultProducts.firstOrNull() ?: false
-        val categoriesTreeJob = fetchCategoriesTree(stateSnapshot.currentCategory.id.toLong())
-
-        fetchProductsSection().onSuccess { section ->
-            categoriesTreeJob.join()
-            applyProductsSection(section.toUi(), canViewAdultProducts)
-            viewModelScope.launch { presentProducts(fetchPagedProductsFlow()) }
-        }.onFailure(::applyProductsError)
     }
 
     private suspend fun presentProducts(products: Flow<PagingData<ProductModel>>) {
@@ -465,12 +381,12 @@ class ProductCatalogViewModel @Inject constructor(
         }
     }
 
-    private fun fetchCategoriesTree(categoryId: Long) = viewModelScope.launch {
+    private suspend fun fetchCategoriesTree(categoryId: Long) {
         val currentAllCategories = stateSnapshot.categoryTree.allCategories()
         if (dataSource !is DataSource.Category
             || (stateSnapshot.currentBottomSheetCategory.takeIf { it.id == categoryId && it.countChildren == 0 } != null)
             || (currentAllCategories.firstOrNull { it.id == categoryId && it.countChildren == 0 } != null)
-        ) return@launch
+        ) return
 
         val categoryTreeResult =
             vodovozServiceRepository.getCategoryTree(categoryId).singleResult()

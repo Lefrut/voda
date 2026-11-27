@@ -28,6 +28,7 @@ data object VodovozPagerFactory {
             endOfPaginationReached: Boolean,
         ) -> Unit = { _, _, _, _, _ -> },
         noinline onPageError: (page: Int, error: Throwable) -> Unit = { _, _ -> },
+        firstPageExecutor: VodovozRequestExecutor = executor,
     ): Pager<Int, Item> {
         return Pager(
             config = PagingConfig(5),
@@ -39,6 +40,7 @@ data object VodovozPagerFactory {
                     mapper = mapper,
                     onPageLoaded = onPageLoaded,
                     onPageError = onPageError,
+                    firstPageExecutor = firstPageExecutor,
                 )
             }
         )
@@ -57,6 +59,7 @@ data object VodovozPagerFactory {
         noinline request: suspend (page: Int, limit: Int) -> Response<VodovozResponseDTO<T>>,
         noinline mapper: (T) -> PagingSourceData<Item>,
         noinline metaMapper: (T) -> Meta?,
+        firstPageExecutor: VodovozRequestExecutor = executor,
     ): VodovozPagingResult<Item, Meta> {
         val pagingMeta = MutableStateFlow(VodovozPagingMeta<Meta>())
         val pager = create(
@@ -81,7 +84,8 @@ data object VodovozPagerFactory {
                 if (page == 1) {
                     pagingMeta.update { it.copy(firstPageData = null, firstPageError = error) }
                 }
-            }
+            },
+            firstPageExecutor = firstPageExecutor,
         )
 
         return VodovozPagingResult(

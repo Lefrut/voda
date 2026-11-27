@@ -22,6 +22,7 @@ class VodovozPagingSource<T : Any, Item : Any>(
         endOfPaginationReached: Boolean,
     ) -> Unit = { _, _, _, _, _ -> },
     private val onPageError: (page: Int, error: Throwable) -> Unit = { _, _ -> },
+    private val firstPageExecutor: VodovozRequestExecutor = executor,
 ) : PagingSource<Int, Item>() {
 
     private companion object {
@@ -33,7 +34,8 @@ class VodovozPagingSource<T : Any, Item : Any>(
     @OptIn(ExperimentalStdlibApi::class)
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Item> {
         val page = params.key ?: 1
-        val result = executor.executeRequestImpl(
+        val pageExecutor = if (page == 1) firstPageExecutor else executor
+        val result = pageExecutor.executeRequestImpl(
             request = { request(page, params.loadSize) },
             mapper = { response ->
                 maxPageCount = response.navigation?.totalPages?.takeIf { it > 0 } ?: maxPageCount

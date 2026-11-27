@@ -9,9 +9,9 @@ import com.m.vodovoz.data.vodovoz_service.model.SearchRecommendationsDTO
 import com.m.vodovoz.data.vodovoz_service.model.TOVARY_DTO
 import com.m.vodovoz.data.vodovoz_service.model.product_details.TOVAR_SECTION_DTO
 import com.m.vodovoz.data.vodovoz_service.paging.PagingSourceData
+import com.m.vodovoz.domain.general.model.product.ProductCatalogResult
 import com.m.vodovoz.domain.general.model.product.ProductModel
 import com.m.vodovoz.domain.general.model.product.SearchRecommendationsModel
-import com.m.vodovoz.domain.general.model.product.SearchResult
 import com.m.vodovoz.domain.general.model.product.SectionModel
 
 private fun ProductsSectionDTO.searchAction(): BaseVodovozAction? =
@@ -27,8 +27,8 @@ private fun ProductsSectionDTO.searchAction(): BaseVodovozAction? =
         else -> null
     }
 
-internal fun ProductsSectionDTO.toSearchResult(): SearchResult =
-    searchAction()?.let { SearchResult.Redirect(it) } ?: SearchResult.Products(toDomain())
+internal fun ProductsSectionDTO.toSearchCatalogResult(): ProductCatalogResult =
+    searchAction()?.let { ProductCatalogResult.Redirect(it) } ?: toProductCatalogResult()
 
 internal fun ProductsSectionDTO.toSearchPage(): PagingSourceData<ProductModel> =
     if (searchAction() != null) PagingSourceData(emptyList()) else toPagingSourceData()
