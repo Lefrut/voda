@@ -34,9 +34,9 @@
     <application
         android:name="com.m.vodovoz.ui.base.VodovozApplication"
         android:allowBackup="true"
-        android:icon="@mipmap/ic_app"
+        android:icon="@mipmap/ic_app_winter"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_app"
+        android:roundIcon="@mipmap/ic_app_winter_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppSplash"
         android:usesCleartextTraffic="true">
