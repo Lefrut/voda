@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.paging.LoadState
@@ -37,11 +38,15 @@ import com.m.vodovoz.feature.product_catalog.composables.rememberProductCatalogG
 import com.m.vodovoz.ui.mvi.collectAsState
 import com.m.vodovoz.util.extensions.shareText
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import javax.inject.Inject
+
+internal const val CURRENT_CATALOG_CATEGORY_ID = "currentCatalogCategoryId"
 
 @AndroidEntryPoint
 class ProductCatalogFragment : Fragment() {
@@ -65,6 +70,17 @@ class ProductCatalogFragment : Fragment() {
         searchNavigator = navigatorFactory.create(
             findNavController(), this
         )
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val entry = findNavController().getBackStackEntry(R.id.productCatalogFragment)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.state
+                .map { it.currentCategory.id.toLong().takeIf { id -> id > 0 } }
+                .distinctUntilChanged()
+                .collect { entry.savedStateHandle[CURRENT_CATALOG_CATEGORY_ID] = it }
+        }
     }
 
     override fun onStart() {
