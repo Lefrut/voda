@@ -37,4 +37,6 @@ data class FloatingButtonVisibilityDTO(
     val RIGHT: List<String>?,
     @Json(name = "LEFT")
     val LEFT: List<String>?,
+    @Json(name = "CATEGORY_IDS")
+    val CATEGORY_IDS: List<Long>? = null,
 )

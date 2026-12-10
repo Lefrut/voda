@@ -22,6 +22,9 @@ sealed interface VodovozAction : Parcelable, BaseVodovozAction {
     data class Category(val id: Long) : VodovozAction
 
     @Parcelize
+    data class Service(val id: Int) : VodovozAction
+
+    @Parcelize
     data class Promotion(val id: Long) : VodovozAction
 
     @Parcelize
@@ -92,6 +95,7 @@ fun vodovozActionOf(action: String?, id: String?, blockId: Long): VodovozAction?
         "TOVAR" -> VodovozAction.Product(actionId.toLongOrNull() ?: return null)
         "TOVARY" -> VodovozAction.Products(blockId, actionId.toLongOrNull() ?: return null)
         "RAZDEL" -> VodovozAction.Category(actionId.toLongOrNull() ?: return null)
+        "USLYGA" -> VodovozAction.Service(actionId.toIntOrNull()?.takeIf { it > 0 } ?: return null)
         "AKCIYA" -> VodovozAction.Promotion(actionId.toLongOrNull() ?: return null)
         "AKCII" -> VodovozAction.Promotions(blockId, actionId.toLongOrNull() ?: return null)
         "BRAND" -> VodovozAction.Brand(actionId.toLongOrNull() ?: return null)
@@ -104,7 +108,7 @@ fun vodovozActionOf(action: String?, id: String?, blockId: Long): VodovozAction?
 
 fun dataAllActionOf(id: String): DataAllAction {
     return when (id) {
-        "uslugi" -> DataAllAction.AllServices
+        "uslugi", "service" -> DataAllAction.AllServices
         "vseskidki" -> DataAllAction.AllDiscount
         "vsenovinki" -> DataAllAction.AllNewProducts
         "vseakcii" -> DataAllAction.AllPromotions

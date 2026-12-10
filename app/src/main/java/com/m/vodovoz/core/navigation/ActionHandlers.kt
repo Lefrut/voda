@@ -118,6 +118,10 @@ fun BaseVodovozAction.activate(
             navController.navigateToBannerProductList(bannerId, blockId)
         }
 
+        is VodovozAction.Service -> {
+            navController.navigateToServiceDetails(id)
+        }
+
         is VodovozAction.Promotion -> {
             navController.navigateToPromotionDetails(id)
         }

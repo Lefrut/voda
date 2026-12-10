@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.Insets
+import androidx.core.os.BundleCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsCompat.CONSUMED
@@ -53,6 +54,8 @@ import com.m.vodovoz.core.navigation.setupWithNavController
 import com.m.vodovoz.databinding.FragmentMainBinding
 import com.m.vodovoz.design_system.VodovozTheme
 import com.m.vodovoz.design_system.composables.snackbar.VodovozSnackbarHost
+import com.m.vodovoz.feature.product_catalog.CURRENT_CATALOG_CATEGORY_ID
+import com.m.vodovoz.feature.product_catalog.ProductCatalogFragment
 import com.m.vodovoz.ui.insets.InsetsPadding
 import com.m.vodovoz.ui.insets.InsetsVisibilityState
 import com.m.vodovoz.ui.insets.ime.handleImeInsetIfNeeded
@@ -63,6 +66,8 @@ import com.m.vodovoz.ui.insets.updatePadding
 import com.m.vodovoz.ui.snackbar.SnackbarHostStateOwner
 import com.m.vodovoz.util.extensions.doWhenAttached
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -113,10 +118,31 @@ class MainFragment : Fragment(), SnackbarHostStateOwner, FloatingPromoUiHost {
     private val floatingPromoUiState = FloatingPromoUiStateHolder(
         clickDebounceMillis = FLOATING_PROMO_CLICK_DEBOUNCE_MS,
     )
+    private var currentCatalogCategory: StateFlow<Long?>? = null
+    private var catalogCategoryJob: Job? = null
 
     private val destinationChangedListener =
-        NavController.OnDestinationChangedListener { _, destination, _ ->
+        NavController.OnDestinationChangedListener { controller, destination, arguments ->
             floatingPromoUiState.onDestinationChanged(destination.id)
+            catalogCategoryJob?.cancel()
+            currentCatalogCategory = if (destination.id == R.id.productCatalogFragment) {
+                val dataSource = arguments?.let {
+                    BundleCompat.getParcelable(
+                        it,
+                        "dataSource",
+                        ProductCatalogFragment.DataSource::class.java,
+                    )
+                }
+                val initialCategoryId = (dataSource as? ProductCatalogFragment.DataSource.Category)
+                    ?.categoryId
+                controller.currentBackStackEntry?.savedStateHandle
+                    ?.getStateFlow(CURRENT_CATALOG_CATEGORY_ID, initialCategoryId)
+            } else {
+                null
+            }
+            catalogCategoryJob = currentCatalogCategory
+                ?.onEach { updateFloatingPromoVisibility() }
+                ?.launchIn(viewLifecycleOwner.lifecycleScope)
             updateFloatingPromoBottomMargin()
             updateFloatingPromoVisibility()
         }
@@ -218,6 +244,9 @@ class MainFragment : Fragment(), SnackbarHostStateOwner, FloatingPromoUiHost {
     override fun onDestroyView() {
         selectedNavController?.removeOnDestinationChangedListener(destinationChangedListener)
         selectedNavController = null
+        catalogCategoryJob?.cancel()
+        catalogCategoryJob = null
+        currentCatalogCategory = null
         floatingPromoUiState.reset()
         super.onDestroyView()
         viewModel.isBottomBarInitialized = false
@@ -285,6 +314,8 @@ class MainFragment : Fragment(), SnackbarHostStateOwner, FloatingPromoUiHost {
             destinationId = floatingPromoUiState.destinationId,
             leftScreenNames = state.leftScreenNames,
             rightScreenNames = state.rightScreenNames,
+            categoryIds = state.button?.categoryIds.orEmpty(),
+            currentCategoryId = currentCatalogCategory?.value,
         )
         val isVisible =
             !state.isLoading &&

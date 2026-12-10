@@ -14,4 +14,5 @@ data class FloatingPromoButtonModel(
     val rightScreenNames: Set<String>,
     val width: Int?,
     val height: Int?,
+    val categoryIds: Set<Long> = emptySet(),
 )

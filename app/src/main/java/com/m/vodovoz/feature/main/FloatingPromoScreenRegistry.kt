@@ -30,7 +30,10 @@ object FloatingPromoScreenRegistry {
         destinationId: Int?,
         leftScreenNames: Set<String>,
         rightScreenNames: Set<String>,
+        categoryIds: Set<Long> = emptySet(),
+        currentCategoryId: Long? = null,
     ): FloatingPromoSide? {
+        if (categoryIds.isNotEmpty() && currentCategoryId !in categoryIds) return null
         val serverScreen = serverScreenFor(destinationId) ?: return null
         return when {
             leftScreenNames.containsIgnoringCase(serverScreen) -> FloatingPromoSide.Left

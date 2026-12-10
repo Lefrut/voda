@@ -2,6 +2,7 @@ package com.m.vodovoz.feature.main
 
 import com.m.vodovoz.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class FloatingPromoScreenRegistryTest {
@@ -35,6 +36,32 @@ class FloatingPromoScreenRegistryTest {
         )
 
         assertEquals(FloatingPromoSide.Left, side)
+    }
+
+    @Test
+    fun `requires a matching category when the server restricts categories`() {
+        val allowedIds = setOf(123L, 456L, 789L)
+        val right = setOf("catalog", "prodictsList")
+
+        assertEquals(
+            FloatingPromoSide.Right,
+            FloatingPromoScreenRegistry.sideFor(
+                R.id.productCatalogFragment, emptySet(), right, allowedIds, currentCategoryId = 123L,
+            ),
+        )
+        assertNull(
+            FloatingPromoScreenRegistry.sideFor(
+                R.id.productCatalogFragment, emptySet(), right, allowedIds, currentCategoryId = 999L,
+            ),
+        )
+        assertNull(
+            FloatingPromoScreenRegistry.sideFor(R.id.catalogFragment, emptySet(), right, allowedIds),
+        )
+        assertNull(
+            FloatingPromoScreenRegistry.sideFor(
+                R.id.homeFragment, emptySet(), right, allowedIds, currentCategoryId = 123L,
+            ),
+        )
     }
 
     @Test

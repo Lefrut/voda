@@ -1,5 +1,6 @@
 package com.m.vodovoz.data.vodovoz_service.mappers
 
+import com.m.vodovoz.common.model.DataAllAction
 import com.m.vodovoz.common.model.VodovozAction
 import com.m.vodovoz.common.model.vodovozActionOf
 import com.m.vodovoz.data.vodovoz_service.model.ACTION_DTO
@@ -23,9 +24,9 @@ class FloatingPromoButtonMappersTest {
               "ID": 115060,
               "NAME": "Баннер 1",
               "IBLOCK_ID": 188,
-              "HARAKTERISTIK": { "ACTION": "AKCIYA", "ID": 115223 },
+              "HARAKTERISTIK": { "ACTION": "USLYGA", "ID": 98887 },
               "RAZMER": { "WIDTH": 150, "HEIGHT": 150 },
-              "POKAZ": {},
+              "POKAZ": { "RIGHT": ["catalog", "prodictsList"], "CATEGORY_IDS": [123, 456, 789] },
               "OREKLAME": null
             }
         """.trimIndent()
@@ -36,10 +37,22 @@ class FloatingPromoButtonMappersTest {
             .fromJson(json)
         val model = dto?.toDomain()
 
-        assertEquals("115223", dto?.HARAKTERISTIK?.ID)
+        assertEquals("98887", dto?.HARAKTERISTIK?.ID)
+        assertEquals(VodovozAction.Service(98887), dto?.HARAKTERISTIK?.toAction(188))
         assertEquals(150, model?.width)
         assertEquals(150, model?.height)
-        assertEquals(setOf("main"), model?.rightScreenNames)
+        assertEquals(setOf("catalog", "prodictsList"), model?.rightScreenNames)
+        assertEquals(setOf(123L, 456L, 789L), model?.categoryIds)
+    }
+
+    @Test
+    fun `resolves shared banner actions for service destinations`() {
+        assertEquals(DataAllAction.AllServices, vodovozActionOf("DANNYEVSE", "service", 73))
+        assertEquals(DataAllAction.AllServices, vodovozActionOf("DANNYEVSE", "uslugi", 73))
+        assertEquals(DataAllAction.BuyCertificate, vodovozActionOf("DANNYEVSE", "pokypkasertificat", 73))
+        assertEquals(DataAllAction.WaterTracker, vodovozActionOf("DANNYEVSE", "trekervodi", 73))
+        assertNull(vodovozActionOf("USLYGA", "invalid", 73))
+        assertNull(vodovozActionOf("USLYGA", null, 73))
     }
 
     @Test
@@ -69,6 +82,7 @@ class FloatingPromoButtonMappersTest {
         ).toDomain()
 
         assertEquals(emptySet<String>(), model?.leftScreenNames)
+        assertEquals(emptySet<Long>(), model?.categoryIds)
         assertEquals(setOf("main"), model?.rightScreenNames)
     }
 

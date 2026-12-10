@@ -28,6 +28,7 @@ fun FloatingPromoButtonDTO.toDomain(): FloatingPromoButtonModel? {
         rightScreenNames = rightScreenNames,
         width = RAZMER?.WIDTH?.takeIf { it > 0 },
         height = RAZMER?.HEIGHT?.takeIf { it > 0 },
+        categoryIds = POKAZ?.CATEGORY_IDS.orEmpty().toSet(),
     )
 }
 
