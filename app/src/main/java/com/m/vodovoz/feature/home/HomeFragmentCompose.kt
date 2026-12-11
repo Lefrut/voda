@@ -73,6 +73,7 @@ import okhttp3.internal.toLongOrDefault
 import javax.inject.Inject
 import androidx.core.net.toUri
 import com.m.vodovoz.common.model.VodovozAction
+import com.m.vodovoz.common.model.vodovozActionOf
 
 @AndroidEntryPoint
 class HomeFragment : Fragment() {
@@ -469,6 +470,10 @@ class HomeFragment : Fragment() {
                                 url, title
                             )
                         }
+                    }
+
+                    "USLYGA" -> {
+                        vodovozActionOf(pushData.path, pushData.id, blockId = 0L)?.activate(navController)
                     }
 
                     "service" -> {
