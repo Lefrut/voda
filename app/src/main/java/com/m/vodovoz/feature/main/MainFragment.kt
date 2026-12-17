@@ -54,6 +54,7 @@ import com.m.vodovoz.core.navigation.setupWithNavController
 import com.m.vodovoz.databinding.FragmentMainBinding
 import com.m.vodovoz.design_system.VodovozTheme
 import com.m.vodovoz.design_system.composables.snackbar.VodovozSnackbarHost
+import com.m.vodovoz.domain.general.model.promotion.FloatingPromoButtonModel
 import com.m.vodovoz.feature.product_catalog.CURRENT_CATALOG_CATEGORY_ID
 import com.m.vodovoz.feature.product_catalog.ProductCatalogFragment
 import com.m.vodovoz.ui.insets.InsetsPadding
@@ -285,13 +286,7 @@ class MainFragment : Fragment(), SnackbarHostStateOwner, FloatingPromoUiHost {
                         button = button,
                         isVisible = presentation.isVisible,
                         side = presentation.side,
-                        onClick = {
-                            handleFloatingPromoClick(
-                                action = button.action,
-                                id = button.actionId,
-                                blockId = button.blockId,
-                            )
-                        },
+                        onClick = { handleFloatingPromoClick(button) },
                         onCloseClick = ::handleFloatingPromoCloseClick,
                     )
                 }
@@ -347,16 +342,18 @@ class MainFragment : Fragment(), SnackbarHostStateOwner, FloatingPromoUiHost {
         }
     }
 
-    private fun handleFloatingPromoClick(action: String, id: String, blockId: Long) {
+    private fun handleFloatingPromoClick(button: FloatingPromoButtonModel) {
         val navController = selectedNavController ?: return
-        val navigationAction = vodovozActionOf(action, id, blockId) ?: return
+        val navigationAction = vodovozActionOf(button.action, button.actionId, button.blockId) ?: return
         if (navigationAction is VodovozAction.Unknown) return
         if (!floatingPromoUiState.isPromoVisible) return
 
         val now = SystemClock.elapsedRealtime()
         if (!floatingPromoUiState.tryConsumeClick(now)) return
 
-        Analytics.reportEvent("Тап по плавающему промобаннеру")
+        Analytics.reportEvent("нижний_виджет") {
+            param("name", button.name)
+        }
         viewModel.hideFloatingPromoAfterClick(now)
 
         runCatching {
